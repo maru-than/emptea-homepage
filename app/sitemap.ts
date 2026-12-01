@@ -11,6 +11,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1,
     },
     {
+      url: "https://emptea.xyz/beast-wars",
+      lastModified,
+      changeFrequency: "weekly",
+      priority: 0.8,
+    },
+    {
       url: "https://emptea.xyz/terms-of-service",
       lastModified,
       changeFrequency: "yearly",

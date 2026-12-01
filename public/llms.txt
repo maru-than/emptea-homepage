@@ -29,6 +29,17 @@ friggy is an iPhone app that turns a photo of your fridge into recipes: snap you
 - "cooked today.": optionally share your plate with other friggy users for a day.
 - Free with 3 fridge scans per week; friggy+ is an optional monthly or yearly subscription.
 
+## Beast Wars (beta)
+
+Beast Wars is an iPhone game by emptea, in beta on Apple's TestFlight. Each round you bid on a beast, an armor and a gun in three live auctions (a stake of 20 Shards, the game's currency), then the two beasts fight and you play the fight yourself: move, jump and fire, side view, 60 seconds.
+
+- Six beasts: Sharkbear, Frostbite, Rhinorilla, Scorchbull, Eagaroo and Stingape. Four armors and four guns in the elements frost, magma, storm and stone; an armor and a gun of one element make a set.
+- A tutorial round, and rivals that get harder the more you win.
+- Join the beta: install TestFlight from the App Store, open the invite link in Safari on your iPhone, tap View in TestFlight, accept and install. Free; each build runs 90 days.
+
+Join link: https://testflight.apple.com/join/22NC1mdP
+Beta page: https://emptea.xyz/beast-wars
+
 ## Subscriptions
 
 Every emptea app has its own subscription. A subscription to one app does not include another: Crank Ultra covers Crank, friggy+ covers friggy.
@@ -37,6 +48,7 @@ Every emptea app has its own subscription. A subscription to one app does not in
 
 - [Website](https://emptea.xyz)
 - [Crank on the App Store](https://apps.apple.com/app/id6757124183)
+- [Beast Wars beta](https://emptea.xyz/beast-wars)
 - [Privacy Policy](https://emptea.xyz/privacy-policy)
 - [Terms of Service](https://emptea.xyz/terms-of-service)
 - [EULA](https://emptea.xyz/eula)
