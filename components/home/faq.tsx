@@ -1,34 +1,34 @@
 import { Plus } from "lucide-react";
 
-// Answers stick to what Crank's own listing states (see public/llms.txt). No prices: they show in the app.
+// Answers stick to what each app's own listing or repo states. No prices: they show in the apps.
 const questions = [
   {
+    q: "What is emptea?",
+    a: "A small app studio in Switzerland. We make focused iPhone apps for your body, mind and soul, each one built to do its job and let you get back to your day.",
+  },
+  {
+    q: "Which apps can I download today?",
+    a: "Crank, the workout tracker, is on the App Store. friggy is coming soon. FlexMax is in the works, and StepCity is an early concept.",
+  },
+  {
+    q: "Does one subscription cover every app?",
+    a: "No, there are no bundles. Each paid app has its own subscription: Crank Ultra covers Crank, and friggy+ covers friggy.",
+  },
+  {
     q: "How much does Crank cost?",
-    a: "Crank Ultra is one plan with everything in it. Eligible new subscribers start with a free trial, then it's a yearly subscription or a one-time lifetime purchase. Current prices show in the app.",
-  },
-  {
-    q: "Does Crank Ultra include friggy?",
-    a: "No. Every emptea app has its own subscription. Crank Ultra covers Crank, and friggy will have its own.",
-  },
-  {
-    q: "Does Crank remember my last workout?",
-    a: "Yes. Pick one of 88 ready-made plans or build your own, and Crank fills in the weight and reps from last time.",
-  },
-  {
-    q: "Does it work with Apple Health?",
-    a: "Both ways. Weight and steps come in, finished workouts go out. Siri Shortcuts, Spotlight and Controls work too.",
-  },
-  {
-    q: "Can I add my own exercises?",
-    a: "Yes. Nearly 400 exercises come with step-by-step instructions, target muscles and your full history, and you can add your own.",
-  },
-  {
-    q: "Which devices and languages are supported?",
-    a: "Crank is made for iPhone, iOS 26 or later. It speaks 28 languages and comes with 9 city themes, each in light and dark.",
+    a: "Crank Ultra is one plan with everything in it. It's a yearly subscription, with a free trial for eligible new subscribers, or a one-time lifetime purchase. Current prices show in the app.",
   },
   {
     q: "What is friggy?",
-    a: "The next emptea app. Snap a photo of your fridge and friggy suggests three recipes from what you already have, with a timer while you cook and a log of every plate. Coming soon to the App Store.",
+    a: "Snap your fridge, shelf or counter and friggy suggests three recipes from what you have, with step timers while you cook and a log of every plate. Three free scans a week, friggy+ for more.",
+  },
+  {
+    q: "What are FlexMax and StepCity?",
+    a: "FlexMax is a stretching guide we're building: a stretch of the day, routines by goal and flexibility tests, with no account needed. StepCity (a working title) is an early concept for a game where your real steps become coins for building a pixel city. Nothing is playable yet.",
+  },
+  {
+    q: "Which devices are supported?",
+    a: "Our apps are made for iPhone. Crank and friggy need iOS 26 or later.",
   },
 ];
 

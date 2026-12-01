@@ -1,6 +1,6 @@
 # emptea
 
-> emptea studios is a small app studio in Switzerland making focused iPhone apps. Its first app is Crank, a workout tracker for strength training, available on the App Store.
+> emptea studios is a small app studio in Switzerland making focused iPhone apps for body, mind and soul. Crank (workout tracker) is on the App Store, friggy (fridge-photo recipes) is coming soon, and FlexMax (stretching guide) is in development and StepCity (step-powered city game, working title) is an early concept.
 
 ## Crank
 
@@ -29,6 +29,19 @@ friggy is an iPhone app that turns a photo of your fridge into recipes: snap you
 - "cooked today.": optionally share your plate with other friggy users for a day.
 - Free with 3 fridge scans per week; friggy+ is an optional monthly or yearly subscription.
 
+## FlexMax
+
+FlexMax is an iPhone stretching and flexibility app in development: a guide first, a tracker second. Not yet on the App Store.
+
+- A stretch of the day and routines grouped by goal: splits, desk relief, recovery, posture, warm-up and cool-down.
+- A library of 66 stretches with hold times and step-by-step cues.
+- Five flexibility tests with a history of your results.
+- No account; your stretches, tests and history stay on your phone.
+
+## StepCity
+
+StepCity (working title) is an early-stage iPhone game: real steps from Apple Health become coins you spend on building and upgrading an isometric pixel-art city. Nothing playable exists yet.
+
 ## Beast Wars (beta)
 
 Beast Wars is an iPhone game by emptea, in beta on Apple's TestFlight. Each round you bid on a beast, an armor and a gun in three live auctions (a stake of 20 Shards, the game's currency), then the two beasts fight and you play the fight yourself: move, jump and fire, side view, 60 seconds.
@@ -42,7 +55,7 @@ Beta page: https://emptea.xyz/beast-wars
 
 ## Subscriptions
 
-Every emptea app has its own subscription. A subscription to one app does not include another: Crank Ultra covers Crank, friggy+ covers friggy.
+There are no bundles. Each paid emptea app has its own subscription, and one app's subscription does not include another: Crank Ultra covers Crank, friggy+ covers friggy.
 
 ## Links
 

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { APP_STORE, Wordmark } from "@/components/home/brand";
+import { Wordmark } from "@/components/home/brand";
 import { Pill } from "@/components/home/chrome";
 
 export default function NotFound() {
@@ -14,14 +14,14 @@ export default function NotFound() {
         <p className="text-sm text-dim">404</p>
         <h1 className="mt-3 text-heading text-balance">
           this page doesn&apos;t exist{" "}
-          <span className="block text-dim">the app does, though</span>
+          <span className="block text-dim">our apps do, though</span>
         </h1>
         <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
           <Pill href="/" variant="panel">
             Back to emptea
           </Pill>
-          <Pill href={APP_STORE} arrow>
-            Get Crank
+          <Pill href="/#apps" arrow>
+            See our apps
           </Pill>
         </div>
       </main>

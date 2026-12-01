@@ -13,6 +13,8 @@ const graph = {
       alternateName: "emptea",
       url: SITE,
       logo: `${SITE}/apple-icon`,
+      description:
+        "A small app studio in Switzerland making focused iPhone apps: Crank (workout tracker, on the App Store), friggy (fridge-photo recipes, coming soon), FlexMax (stretching guide, in development) and StepCity (step-powered city game, early concept, working title).",
       email: CONTACT.replace("mailto:", ""),
       address: { "@type": "PostalAddress", addressCountry: "CH" },
       sameAs: [APP_STORE, "https://www.tiktok.com/@get.crank", "https://www.instagram.com/get.crank"],
@@ -32,7 +34,7 @@ const graph = {
       alternateName: "Crank: Gym & Workout Tracker",
       description:
         "Crank is a fast workout tracker for iPhone. Log sets in seconds, see every muscle you trained on a body map, track PRs, strength standards and weekly streaks, and compare with friends on leaderboards.",
-      url: SITE,
+      url: `${SITE}/#crank`,
       downloadUrl: APP_STORE,
       installUrl: APP_STORE,
       operatingSystem: "iOS 26",

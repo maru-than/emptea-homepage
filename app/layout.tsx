@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { GeistMono } from "geist/font/mono";
-import { Instrument_Serif } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
@@ -12,17 +11,9 @@ const geist = localFont({
   display: "swap",
 });
 
-const instrumentSerif = Instrument_Serif({
-  weight: "400",
-  style: "italic",
-  subsets: ["latin"],
-  variable: "--font-instrument-serif",
-  display: "swap",
-});
-
-const title = "emptea — Crank, the iPhone workout tracker";
+const title = "emptea — a small app studio for body, mind and soul";
 const description =
-  "Crank is a fast iPhone workout tracker. Log sets in seconds, map every muscle, track PRs and streaks, and compare with friends. Made in Switzerland.";
+  "emptea is a small app studio in Switzerland making focused iPhone apps. Crank, the workout tracker, is out now; friggy is coming soon; FlexMax and StepCity are on the way.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://emptea.xyz"),
@@ -34,20 +25,18 @@ export const metadata: Metadata = {
   applicationName: "emptea",
   category: "health & fitness",
   keywords: [
+    "emptea",
+    "emptea studios",
+    "app studio Switzerland",
     "Crank",
     "Crank app",
-    "emptea",
+    "friggy",
+    "fridge recipe app",
+    "FlexMax",
+    "stretching app",
+    "StepCity",
     "workout tracker",
     "gym tracker app",
-    "strength training app",
-    "lifting log",
-    "workout log iPhone",
-    "PR tracker",
-    "muscle map",
-    "strength standards",
-    "workout streak",
-    "fitness leaderboard",
-    "Apple Health workout app",
     "iPhone apps",
     "made in Switzerland",
   ],
@@ -100,7 +89,7 @@ export default function RootLayout({
       lang="en"
       data-scroll-behavior="smooth"
       style={{ scrollBehavior: "smooth" }}
-      className={`${geist.variable} ${GeistMono.variable} ${instrumentSerif.variable}`}
+      className={`${geist.variable} ${GeistMono.variable}`}
     >
       <body className="antialiased">
         {children}

@@ -3,7 +3,7 @@ import path from "node:path";
 import { ImageResponse } from "next/og";
 import { MARK_PATH } from "@/components/home/brand";
 
-export const alt = "emptea — Healthmaxxing without distractions. Crank, the workout tracker for iPhone.";
+export const alt = "emptea — Healthmaxxing without distractions. A small app studio in Switzerland: Crank, friggy, FlexMax and StepCity.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -49,7 +49,7 @@ export default async function OG() {
             marginBottom: 32,
           }}
         >
-          Crank · the workout tracker for iPhone, made in Switzerland
+          a small app studio in Switzerland
         </div>
 
         <div
@@ -71,22 +71,18 @@ export default async function OG() {
           style={{
             marginTop: 56,
             display: "flex",
-            gap: 28,
+            gap: 12,
             alignItems: "center",
           }}
         >
-          <span
-            style={{
-              background: "#ff4b2b",
-              color: "#ffffff",
-              borderRadius: 999,
-              padding: "14px 30px",
-              fontSize: 24,
-            }}
-          >
-            Get Crank
-          </span>
-          <span style={{ color: "#707070", fontSize: 24 }}>Now on the App Store</span>
+          {["Crank", "friggy", "FlexMax", "StepCity"].map((name) => (
+            <span
+              key={name}
+              style={{ background: "#f7f7f7", color: "#242424", borderRadius: 999, padding: "14px 30px", fontSize: 24 }}
+            >
+              {name}
+            </span>
+          ))}
         </div>
       </div>
     ),

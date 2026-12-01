@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-// Search and AI crawlers are welcome: answer engines should be able to cite emptea and Crank.
+// Search and AI crawlers are welcome: answer engines should be able to cite emptea and its apps.
 const aiCrawlers = [
   "GPTBot",
   "OAI-SearchBot",

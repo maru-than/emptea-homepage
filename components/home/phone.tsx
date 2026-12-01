@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { AppIcon, type App } from "@/components/home/brand";
 import { cn } from "@/lib/utils";
 
 /** iPhone 17 Pro Max frame from the Figma phone simulator. Width drives everything. */
@@ -52,4 +53,20 @@ export function Shot({
     );
   }
   return <Image src={src} alt={alt} fill sizes={sizes} priority={priority} className="object-cover object-top" />;
+}
+
+/** Stand-in screen for an app that has no screenshots yet: its icon and status on a wash of its accent. */
+export function PlaceholderScreen({ app }: { app: App }) {
+  return (
+    <div
+      className="absolute inset-0 flex flex-col items-center justify-center gap-4 px-6 text-center"
+      style={{ background: `linear-gradient(180deg, color-mix(in srgb, ${app.accent} 14%, white), white 70%)` }}
+    >
+      <AppIcon app={app.id} className="w-[22%]" decorative />
+      <p className="text-[15px] leading-tight tracking-[-0.03em] text-ink">
+        {app.name}
+        <span className="block text-dim">{app.status}</span>
+      </p>
+    </div>
+  );
 }

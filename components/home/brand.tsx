@@ -4,28 +4,139 @@ import { cn } from "@/lib/utils";
 export const APP_STORE = "https://apps.apple.com/app/id6757124183";
 export const CONTACT = "mailto:emptea.studios@gmail.com";
 
-export const apps = {
-  // Crank's real App Store icon (Classic): white Atlas figure on the #004A68 gradient.
-  crank: { name: "Crank", image: "/crank-icon.png", from: "#1f5a7a", to: "#004a68" },
-  friggy: { name: "friggy", image: "/friggy-icon.png", from: "#fffdf5", to: "#fffdf5" },
+export type AppId = "crank" | "friggy" | "flexmax" | "stepcity";
+
+export type App = {
+  id: AppId;
+  name: string;
+  /** Short status line, shown grey under the name. */
+  status: string;
+  /** App Store link once the app is out. */
+  href?: string;
+  accent: string;
+  /** Darker shade of the accent for white button text and tab labels (WCAG AA on white). */
+  button: string;
+  /** Points are plans, not shipped features. */
+  planned?: boolean;
+  /** Icon tile: a real icon image, or the emptea mark on the accent while the app has none. */
+  icon?: { src: string; from: string; to: string };
+  oneLiner: string;
+  /** Two-line card heading under the name. */
+  tagline: string;
+  body: string;
+  points: string[];
+  /** Real app screens. Apps without any show a placeholder screen. */
+  screens: { src: string; alt: string }[];
 };
 
-export type AppId = keyof typeof apps;
+// Facts come from each app's own repo (metadata, README, design docs). Keep claims to what ships or is decided.
+export const apps: App[] = [
+  {
+    id: "crank",
+    name: "Crank",
+    status: "out now",
+    href: APP_STORE,
+    accent: "#00ace1",
+    button: "#0077a8",
+    icon: { src: "/crank-icon.png", from: "#1f5a7a", to: "#004a68" },
+    oneLiner: "the workout tracker built for strength",
+    tagline: "built for strength",
+    body: "Pick a plan, log every set in seconds and watch your progress fill in muscle by muscle.",
+    points: [
+      "88 ready-made plans for gym, home and calisthenics",
+      "Nearly 400 exercises with instructions and target muscles",
+      "Body map and strength ratings from beginner to elite",
+      "Leaderboards, a friends feed and share cards",
+    ],
+    screens: [
+      { src: "/screens/tracker.jpg", alt: "Crank workout tracker with sets being logged" },
+      { src: "/screens/body-front.jpg", alt: "Crank body map colored by trained muscles" },
+      { src: "/screens/plan-hub.jpg", alt: "Crank workout tab with today's plan" },
+      { src: "/screens/leaderboard-world.jpg", alt: "Crank worldwide leaderboard podium" },
+      { src: "/screens/analytics-charts.jpg", alt: "Crank analytics with bodyweight, steps and volume charts" },
+      { src: "/screens/standards.jpg", alt: "Crank PR standards per muscle" },
+    ],
+  },
+  {
+    id: "friggy",
+    name: "friggy",
+    status: "coming soon",
+    accent: "#ff592d",
+    button: "#c9401b",
+    icon: { src: "/friggy-icon.png", from: "#fffdf5", to: "#fffdf5" },
+    oneLiner: "snap your fridge, find your next meal",
+    tagline: "from fridge to plate",
+    body: "Point your camera at the fridge, shelf or counter. friggy spots what you have and suggests three recipes.",
+    points: [
+      "Ingredients and amounts from one photo",
+      "Three recipes from what you have plus pantry staples",
+      "Clear steps with built-in step timers",
+      "A log of every plate you cooked",
+    ],
+    screens: [
+      { src: "/screens/friggy-explore.jpg", alt: "friggy Explore tab with recipes for what's in the fridge" },
+      { src: "/screens/friggy-camera.jpg", alt: "friggy camera scanning a fridge" },
+      { src: "/screens/friggy-recipe.jpg", alt: "friggy recipe with cooking steps" },
+      { src: "/screens/friggy-confirm.jpg", alt: "friggy ingredient list to confirm" },
+    ],
+  },
+  {
+    id: "flexmax",
+    name: "FlexMax",
+    status: "in the works",
+    accent: "#147fcc",
+    button: "#147fcc",
+    oneLiner: "a stretching guide first, a tracker second",
+    tagline: "stretch with a plan",
+    body: "A stretch of the day, routines for what you want to reach and simple tests that show how far you've come.",
+    points: [
+      "Routines for splits, desk relief, recovery and posture",
+      "66 stretches with hold times and step-by-step cues",
+      "Five flexibility tests with your history",
+      "No account; your stretches, tests and history stay on your phone",
+    ],
+    screens: [],
+  },
+  {
+    id: "stepcity",
+    name: "StepCity",
+    status: "early concept",
+    accent: "#1ebc73",
+    button: "#12804e",
+    planned: true,
+    oneLiner: "walk more, build a city",
+    tagline: "walk to build",
+    body: "The plan: your real steps turn into coins you spend on an isometric pixel city. StepCity is a working title, and nothing is playable yet.",
+    points: [
+      "Steps from Apple Health become coins",
+      "Place and upgrade buildings, each upgrade changes how it looks",
+      "The city never earns coins on its own",
+    ],
+    screens: [],
+  },
+];
+
+export const appById = (id: AppId) => apps.find((a) => a.id === id)!;
 
 /** App icon tile, sized by className width. */
-export function AppIcon({ app, className }: { app: AppId; className?: string }) {
-  const { image, from, to, name } = apps[app];
+export function AppIcon({ app, className, decorative = false }: { app: AppId; className?: string; decorative?: boolean }) {
+  const { icon, accent, name } = appById(app);
   return (
     <span
-      role="img"
-      aria-label={name}
+      role={decorative ? undefined : "img"}
+      aria-label={decorative ? undefined : name}
+      aria-hidden={decorative || undefined}
       className={cn(
-        "relative flex aspect-square w-20 items-center justify-center overflow-hidden rounded-[22.5%] shadow-[0_6px_18px_-8px_rgba(0,0,0,0.24)] ring-1 ring-inset ring-black/10",
+        "relative flex aspect-square w-20 shrink-0 items-center justify-center overflow-hidden rounded-[22.5%] shadow-[0_6px_18px_-8px_rgba(0,0,0,0.24)] ring-1 ring-inset ring-black/10",
         className,
       )}
-      style={{ background: `linear-gradient(160deg, ${from}, ${to})` }}
+      style={{ background: icon ? `linear-gradient(160deg, ${icon.from}, ${icon.to})` : accent }}
     >
-      <Image src={image} alt="" fill sizes="96px" className="object-cover" />
+      {icon ? (
+        <Image src={icon.src} alt="" fill sizes="96px" className="object-cover" />
+      ) : (
+        <Mark className="size-1/2 text-white" />
+      )}
     </span>
   );
 }
