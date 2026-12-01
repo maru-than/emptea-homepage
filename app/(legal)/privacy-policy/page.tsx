@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 export default function PrivacyPolicyPage() {
   return (
     <>
-      <LegalHeader title="Privacy Policy" updated="October 2026" />
+      <LegalHeader title="Privacy Policy" updated="December 2026" />
 
       <LegalBody>
         <LegalIntro>
@@ -269,6 +269,44 @@ export default function PrivacyPolicyPage() {
             Deleting your account does not cancel a subscription; cancel it in
             your iPhone&apos;s Settings.
           </P>
+        </LegalSection>
+
+        <LegalSection title="Beast Wars" id="beast-wars">
+          <P>
+            Beast Wars is a game, currently a beta on Apple&apos;s TestFlight.
+            On top of everything above, this is the data it handles.
+          </P>
+          <List>
+            <Item>
+              <strong className="font-medium text-foreground">
+                Your progress stays on your iPhone
+              </strong>{" "}
+              — your Shards and their history, your wins, fights and streak,
+              your last beast and your settings are saved in the app&apos;s own
+              storage on your device. Beast Wars has no account and no sign-in,
+              and the game itself makes no network connection, so none of this
+              reaches us. Deleting the app deletes it.
+            </Item>
+            <Item>
+              <strong className="font-medium text-foreground">
+                No tracking
+              </strong>{" "}
+              — no ads, no analytics, no advertising identifier, and no access
+              to your camera, microphone, photos, contacts or location.
+            </Item>
+            <Item>
+              <strong className="font-medium text-foreground">
+                TestFlight
+              </strong>{" "}
+              — Apple runs TestFlight under its own privacy policy. As the
+              developer, Apple lets us see the testing information TestFlight
+              collects: crash reports, device model and iOS version, install
+              and session counts, and any screenshot and comment you send as
+              feedback. If we invited you by email, we also see that address
+              and the name you gave Apple. We use this only to fix and improve
+              the game and keep it for up to 24 months.
+            </Item>
+          </List>
         </LegalSection>
 
         <LegalSection title="Changes">

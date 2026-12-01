@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 export default function TermsOfServicePage() {
   return (
     <>
-      <LegalHeader title="Terms of Service" updated="October 2026" />
+      <LegalHeader title="Terms of Service" updated="December 2026" />
 
       <LegalBody>
         <LegalIntro>
@@ -192,6 +192,26 @@ export default function TermsOfServicePage() {
             and stored properly, and cook meat, poultry, fish, and eggs through
             to a safe temperature. If you have a food allergy or follow a
             medical diet, do not rely on friggy to tell you what is safe.
+          </P>
+        </LegalSection>
+
+        <LegalSection title="Beast Wars: beta" id="beast-wars">
+          <P>
+            Beast Wars is pre-release software, offered free through
+            Apple&apos;s TestFlight. Apple&apos;s TestFlight terms apply in
+            addition to these. A beta can have bugs, can crash, and can lose
+            your progress. Each build stops working after 90 days unless you
+            install a newer one, and we may end the beta at any time.
+          </P>
+          <P>
+            Shards are the game&apos;s virtual currency. They have no money
+            value, cannot be bought, sold, transferred or exchanged for money
+            or anything outside the game, and we may change or reset them
+            between builds. Wins, prizes and rankings exist only in the game.
+          </P>
+          <P>
+            If you send us feedback, ideas or bug reports, you allow us to use
+            them to improve our apps without owing you anything for it.
           </P>
         </LegalSection>
 

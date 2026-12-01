@@ -14,7 +14,7 @@ import {
 export const metadata: Metadata = {
   title: "Support",
   description:
-    "Get help with Crank, friggy and the other apps published by emptea studios.",
+    "Get help with Crank, friggy, the Beast Wars beta and the other apps published by emptea studios.",
   alternates: { canonical: "/support" },
 };
 
@@ -23,11 +23,11 @@ const link = "font-medium text-blue-700 underline underline-offset-4";
 export default function SupportPage() {
   return (
     <>
-      <LegalHeader eyebrow="Help" title="Support" updated="October 2026" />
+      <LegalHeader eyebrow="Help" title="Support" updated="December 2026" />
 
       <LegalBody>
         <LegalIntro>
-          Questions, bugs, or feedback about Crank, friggy, or any other emptea
+          Questions, bugs, or feedback about Crank, friggy, Beast Wars, or any other emptea
           app? Email us. A person reads every message.
         </LegalIntro>
 
@@ -78,6 +78,41 @@ export default function SupportPage() {
               </strong>{" "}
               — recipes are AI-generated suggestions. Always check ingredients
               for allergens and cook food through.
+            </Item>
+          </List>
+        </LegalSection>
+
+        <LegalSection title="Beast Wars beta" id="beast-wars">
+          <List>
+            <Item>
+              <strong className="font-medium text-foreground">Join</strong> —
+              open{" "}
+              <a href="/beast-wars" className="underline underline-offset-4 hover:text-foreground">
+                emptea.xyz/beast-wars
+              </a>{" "}
+              on your iPhone and follow the steps: install TestFlight, open the
+              invite, install Beast Wars.
+            </Item>
+            <Item>
+              <strong className="font-medium text-foreground">
+                Send feedback
+              </strong>{" "}
+              — take a screenshot while playing and tap Share Beta Feedback, or
+              open TestFlight, choose Beast Wars and tap Send Beta Feedback.
+            </Item>
+            <Item>
+              <strong className="font-medium text-foreground">
+                &ldquo;This beta has expired&rdquo;
+              </strong>{" "}
+              — each build runs for 90 days. Open TestFlight and install the
+              newest build.
+            </Item>
+            <Item>
+              <strong className="font-medium text-foreground">
+                Start over
+              </strong>{" "}
+              — your progress lives only on your iPhone. Deleting the app and
+              installing it again from TestFlight resets it.
             </Item>
           </List>
         </LegalSection>
