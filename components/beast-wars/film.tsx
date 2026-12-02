@@ -100,6 +100,9 @@ export function BetaFilm() {
   const video = useRef<HTMLVideoElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const probe = useRef<HTMLDivElement>(null);
+  const loader = useRef<HTMLDivElement>(null);
+  const fillRef = useRef<HTMLDivElement>(null);
+  const pct = useRef<HTMLParagraphElement>(null);
   const captions = useRef<(HTMLDivElement | null)[]>([]);
   const cards = useRef<(HTMLDivElement | null)[]>([]);
 
@@ -112,17 +115,72 @@ export function BetaFilm() {
     let shown = -1;
     let raf = 0;
 
-    /* One seek at a time: while the video is still finding a frame, keep only the newest wish. */
-    let wish: number | null = null;
+    /* One seek at a time: while the video is still finding a frame, the newest wish waits. */
+    let wish = 0;
     const seek = () => {
-      if (wish === null || vid.seeking) return;
+      if (vid.seeking || vid.readyState < 1) return;
       if (Math.abs(vid.currentTime - wish) > 0.25 / FPS) vid.currentTime = wish;
-      wish = null;
     };
     vid.addEventListener("seeked", seek);
+    vid.addEventListener("loadeddata", seek);
+
+    /* The loader holds the page until the film's frames and the recording are in: the logo fills with colour from
+       the bottom (by bytes: the frames are about a quarter), then the page shows. */
+    const root = document.documentElement;
+    root.style.overflow = "hidden";
+    let got = 0;
+    let bytes = 0;
+    let size = 1;
+    let ready = false;
+    let shownAt = 0;
+    const fill = (p: number) => {
+      fillRef.current!.style.clipPath = `inset(${(100 - p * 100).toFixed(1)}% 0 0 0)`;
+      pct.current!.textContent = `${Math.round(p * 100)}%`;
+    };
+    const progress = () => {
+      fill(0.27 * (got / FRAMES) + 0.73 * (bytes / size));
+      if (got >= FRAMES && ready) reveal();
+    };
+    const reveal = () => {
+      if (shownAt) return;
+      shownAt = window.setTimeout(() => {
+        fill(1);
+        const l = loader.current!;
+        l.style.opacity = "0";
+        l.style.transform = "scale(1.04)";
+        root.style.overflow = "";
+        window.setTimeout(() => (l.style.visibility = "hidden"), 700);
+      }, 200);
+    };
+    const giveUp = window.setTimeout(() => ((got = FRAMES), (ready = true), reveal()), 15000);
+
+    // iOS loads no frames for a video that never plays: fetch the whole file and hand it over as a blob.
+    let blob = "";
+    const ctl = new AbortController();
+    const done = () => ((ready = true), progress());
+    (async () => {
+      const r = await fetch(VIDEO, { signal: ctl.signal });
+      size = Number(r.headers.get("content-length")) || 4.3e6;
+      const reader = r.body!.getReader();
+      const parts: Uint8Array[] = [];
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        parts.push(value);
+        bytes += value.length;
+        progress();
+      }
+      vid.src = blob = URL.createObjectURL(new Blob(parts as BlobPart[], { type: "video/mp4" }));
+      // iOS decodes no frame of a video that has never played: start it muted and stop it at once.
+      await vid.play().then(() => (vid.pause(), seek()), () => {});
+      done();
+    })().catch(() => {
+      if (ctl.signal.aborted) return;
+      vid.src = VIDEO;
+      done();
+    });
 
     // The holds are snap points: the scroll gives way only to a firmer push.
-    const root = document.documentElement;
     root.style.scrollSnapType = "y proximity";
 
     const fit = () => {
@@ -217,7 +275,10 @@ export function BetaFilm() {
       img.decoding = "async";
       img.onload = () => {
         if (shown < 0 || Math.abs(i - shown) < 3) onScroll();
+        got++;
+        progress();
       };
+      img.onerror = () => (got++, progress());
       img.src = frameSrc(i);
       imgs.push(img);
     }
@@ -228,6 +289,12 @@ export function BetaFilm() {
     return () => {
       cancelAnimationFrame(raf);
       vid.removeEventListener("seeked", seek);
+      vid.removeEventListener("loadeddata", seek);
+      ctl.abort();
+      if (blob) URL.revokeObjectURL(blob);
+      clearTimeout(giveUp);
+      clearTimeout(shownAt);
+      root.style.overflow = "";
       root.style.scrollSnapType = "";
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", fit);
@@ -236,6 +303,23 @@ export function BetaFilm() {
 
   return (
     <>
+      {/* The loader: a grey logo that fills with its colours from the bottom as the page loads. */}
+      <div
+        ref={loader}
+        className="fixed inset-0 z-[60] flex flex-col items-center justify-center gap-5 bg-white transition-[opacity,transform] duration-700 ease-out"
+        role="status"
+        aria-label="Loading"
+      >
+        <div className="relative w-[200px]">
+          <Image src="/beast-wars/beast-wars-logo.svg" alt="" width={200} height={154} priority unoptimized className="opacity-[0.08] grayscale" />
+          <div ref={fillRef} className="absolute inset-0 transition-[clip-path] duration-300 ease-out" style={{ clipPath: "inset(100% 0 0 0)" }}>
+            <Image src="/beast-wars/beast-wars-logo.svg" alt="" width={200} height={154} priority unoptimized />
+          </div>
+        </div>
+        <p ref={pct} className="text-[13px] tabular-nums tracking-[0.2em] text-[#aaa]">
+          0%
+        </p>
+      </div>
       <header ref={nav} className="invisible fixed inset-x-0 top-0 z-40 bg-white/75 opacity-0 backdrop-blur-xl">
         <nav className="mx-auto flex h-16 max-w-[1600px] items-center justify-between gap-4 px-4 sm:h-20 sm:px-8 lg:px-16">
           <a href="#top" aria-label="Beast Wars, back to the top" className="inline-flex min-h-11 items-center">
@@ -292,7 +376,6 @@ export function BetaFilm() {
               {/* Fills the screen exactly: the recording is 1.3% wider for its height than the filmed phone. */}
               <video
                 ref={video}
-                src={VIDEO}
                 muted
                 playsInline
                 preload="auto"
