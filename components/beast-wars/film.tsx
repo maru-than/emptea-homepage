@@ -289,12 +289,6 @@ export function BetaFilm() {
             style={{ transformOrigin: `${SCREEN.left + SCREEN.width / 2}% ${SCREEN.top + SCREEN.height / 2}%` }}
           >
             <canvas ref={canvas} className="size-full" aria-hidden="true" />
-            {/* The arm fades into the page, so the film's bottom edge never shows once the camera pushes in. */}
-            <div
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-[24%]"
-              style={{ background: "linear-gradient(to bottom, rgb(255 255 255 / 0), rgb(255 255 255 / 0.55) 45%, #fff 90%)" }}
-              aria-hidden="true"
-            />
             <div
               ref={screen}
               className="absolute overflow-hidden bg-black opacity-0"
@@ -322,6 +316,14 @@ export function BetaFilm() {
               <div className="absolute left-[34.45%] top-[1.6%] h-[4.16%] w-[31.1%] rounded-full bg-black" />
             </div>
           </div>
+
+          {/* The arm fades into the page at the bottom of the screen, below the phone (which ends near 89% of the
+              height once pushed in); it stays put while the camera moves, and the cards rise over it. */}
+          <div
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-[11svh]"
+            style={{ background: "linear-gradient(to bottom, rgb(255 255 255 / 0), rgb(255 255 255 / 0.6) 50%, #fff)" }}
+            aria-hidden="true"
+          />
 
           {/* The start screen (Figma "TV - 1"). */}
           <div ref={hero} className="absolute inset-0 flex items-center justify-center px-6">
