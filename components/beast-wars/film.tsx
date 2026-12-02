@@ -35,6 +35,8 @@ const PARTS = [0, 147, 288, 346]; // first frame of each part, then the end
 const PAD = 6;
 /** Scroll per second of recording, in units. */
 const SCRUB = 0.15;
+/* How softly the film follows the scroll (seconds; larger = more glide after the finger or wheel stops). */
+const EASE = 0.22;
 
 /* The scroll, in units of half a screen: the start screen, the film, then per step a part where it comes in and,
    where there is something to do, a hold with its card. */
@@ -212,12 +214,22 @@ export function BetaFilm() {
       n.style.visibility = a > 0.01 ? "visible" : "hidden";
     };
 
-    const update = () => {
+    /* The film follows the scroll with a glide (like Locomotive/Lenis, but only the picture eases: the page keeps
+       iOS's own scrolling and the snap points). `cur` chases the scroll and settles in about EASE × 3 seconds. */
+    let cur = -1;
+    let last = 0;
+    const update = (t?: number) => {
       raf = 0;
       const vw = window.innerWidth;
       const vh = window.innerHeight;
       const unit = (el.offsetHeight - vh) / plan.total;
-      const u = -el.getBoundingClientRect().top / unit;
+      const goal = -el.getBoundingClientRect().top / unit;
+      if (t === undefined || cur < 0) cur = goal;
+      else cur += (goal - cur) * (1 - Math.exp(-Math.min(t - last, 100) / 1000 / EASE));
+      last = t ?? performance.now();
+      if (Math.abs(goal - cur) < 0.0005) cur = goal;
+      else raf = requestAnimationFrame(update);
+      const u = cur;
 
       // A little scroll brings the bar in, then the start screen fades out to make room for the film.
       fade(nav.current!, clamp(u / 0.12), -12 * (1 - clamp(u / 0.12)));
@@ -266,7 +278,9 @@ export function BetaFilm() {
     };
 
     const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update);
+      if (raf) return;
+      last = performance.now();
+      raf = requestAnimationFrame(update);
     };
 
     // First frame now, the rest in order behind it.
