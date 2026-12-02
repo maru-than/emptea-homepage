@@ -33,6 +33,13 @@ const VIDEO = "/beast-wars/install.mp4?v=4"; // bump with every new cut: Safari 
 const FPS = 15;
 const PARTS = [0, 147, 288, 346]; // first frame of each part, then the end
 const PAD = 6;
+/* Frames not to stop on (first, last): an app opening or closing, a page loading, a sheet sliding in. A scroll that
+   comes to rest on one glides to the nearest good frame; anywhere else (typing included) it stays where it stopped. */
+const BAD = [
+  [15, 23], [35, 39], [57, 57], [89, 95], [120, 126],
+  [184, 191], [209, 217], [266, 267],
+  [291, 297], [305, 323],
+];
 /** Scroll per second of recording, in units. */
 const SCRUB = 0.15;
 /* How softly the film follows the scroll (seconds; larger = more glide after the finger or wheel stops). */
@@ -182,9 +189,6 @@ export function BetaFilm() {
       done();
     });
 
-    // The holds are snap points: the scroll gives way only to a firmer push.
-    root.style.scrollSnapType = "y proximity";
-
     const fit = () => {
       const d = Math.min(window.devicePixelRatio || 1, 2);
       cv.width = Math.round(cv.offsetWidth * d);
@@ -277,7 +281,50 @@ export function BetaFilm() {
       });
     };
 
+    /* Where a scroll that stopped at u should rest: the middle of a card's hold, or the nearest good frame of the
+       recording (a little inside it, so rounding to whole pixels can't tip it back). null = stay. */
+    const rest = (u: number) => {
+      for (const [i, p] of plan.steps.entries()) {
+        if (steps[i].card && u > p.hold && u < p.end) return p.hold + HOLD / 2;
+        if (i >= PARTS.length - 1 || u < p.start || u > p.hold) continue;
+        const a = PARTS[i];
+        const n = PARTS[i + 1] - PAD - a;
+        const f = a + Math.round(clamp((u - p.start) / (p.hold - p.start)) * n);
+        const bad = BAD.find(([x, y]) => f >= x && f <= y);
+        if (!bad) return null;
+        const g = [bad[0] - 1.3, bad[1] + 1.3]
+          .filter((v) => v >= a && v <= a + n)
+          .sort((x, y) => Math.abs(x - f) - Math.abs(y - f))[0];
+        return g === undefined ? null : p.start + ((g - a) / n) * (p.hold - p.start);
+      }
+      return null;
+    };
+
+    // Once the scroll has come to rest (no finger on the screen, no scrolling for a moment), glide to where it should rest.
+    let touching = false;
+    let idle = 0;
+    const settle = () => {
+      idle = 0;
+      if (touching) return;
+      const unit = (el.offsetHeight - window.innerHeight) / plan.total;
+      const top = window.scrollY + el.getBoundingClientRect().top;
+      const to = rest((window.scrollY - top) / unit);
+      if (to === null) return;
+      const y = Math.round(top + to * unit);
+      if (Math.abs(y - window.scrollY) > 2) window.scrollTo({ top: y, behavior: "smooth" });
+    };
+    const wait = () => {
+      clearTimeout(idle);
+      idle = window.setTimeout(settle, 140);
+    };
+    const onTouch = (e: TouchEvent) => {
+      touching = e.type === "touchstart";
+      if (touching) clearTimeout(idle);
+      else wait();
+    };
+
     const onScroll = () => {
+      wait();
       if (raf) return;
       last = performance.now();
       raf = requestAnimationFrame(update);
@@ -300,6 +347,7 @@ export function BetaFilm() {
     fit();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", fit);
+    for (const t of ["touchstart", "touchend", "touchcancel"] as const) window.addEventListener(t, onTouch, { passive: true });
     return () => {
       cancelAnimationFrame(raf);
       vid.removeEventListener("seeked", seek);
@@ -309,9 +357,10 @@ export function BetaFilm() {
       clearTimeout(giveUp);
       clearTimeout(shownAt);
       root.style.overflow = "";
-      root.style.scrollSnapType = "";
+      clearTimeout(idle);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", fit);
+      for (const t of ["touchstart", "touchend", "touchcancel"] as const) window.removeEventListener(t, onTouch);
     };
   }, []);
 
@@ -355,17 +404,6 @@ export function BetaFilm() {
         className="relative bg-white"
         style={{ height: `calc(${plan.total * UNIT}svh + 100lvh)` }}
       >
-        {plan.steps.map((p, i) =>
-          steps[i].card ? (
-            <div
-              key={i}
-              aria-hidden="true"
-              className="absolute inset-x-0 h-px snap-start"
-              style={{ top: `${(p.hold + HOLD / 2) * UNIT}svh` }}
-            />
-          ) : null,
-        )}
-
         <div ref={stage} className="sticky top-0 h-lvh overflow-hidden">
           <div ref={probe} aria-hidden="true" className="invisible absolute inset-x-0 top-0 h-svh" />
           {/* The film stands on the bottom edge: the arm leaves the screen there. */}
