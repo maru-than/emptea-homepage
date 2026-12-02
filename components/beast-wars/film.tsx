@@ -25,11 +25,12 @@ const frameSrc = (i: number) => `/beast-wars/frames/${String(i + 1).padStart(3, 
 /** The phone's screen (inside the bezel) in the film's last frame, in % of the frame; corners of 30 of 720 px. */
 const SCREEN = { left: 36.44, top: 32.38, width: 26.97, height: 33.43, radius: "15.5% / 7%" };
 
-/* A real screen recording of getting the beta (public/beast-wars/install.mp4, 30 fps), cut into one part per step.
-   Each part ends on the moment you have to tap, held for 12 extra frames so a late stop still shows that frame. */
+/* A real screen recording of getting the beta (public/beast-wars/install.mp4, 30 fps), cut into one part per step
+   that needs a tap; it ends on the game's TestFlight page, which later steps keep. Each part ends on the moment you
+   have to tap, held for 12 extra frames so a late stop still shows that frame. */
 const VIDEO = "/beast-wars/install.mp4";
 const FPS = 30;
-const PARTS = [0, 294, 576, 691, 986]; // first frame of each part, then the end
+const PARTS = [0, 294, 576, 692]; // first frame of each part, then the end
 const PAD = 12;
 /** Where a part stops: inside its held frames. */
 const stopAt = (i: number) => (PARTS[i + 1] - PAD / 2) / FPS;
@@ -130,7 +131,8 @@ export function BetaFilm() {
       };
       vid.play().then(tick, () => hold(i));
     };
-    const enter = (i: number) => {
+    const enter = (step: number) => {
+      const i = Math.min(step, PARTS.length - 2);
       if (i === part) return;
       const forward = i > part;
       part = i;
@@ -287,6 +289,12 @@ export function BetaFilm() {
             style={{ transformOrigin: `${SCREEN.left + SCREEN.width / 2}% ${SCREEN.top + SCREEN.height / 2}%` }}
           >
             <canvas ref={canvas} className="size-full" aria-hidden="true" />
+            {/* The arm fades into the page, so the film's bottom edge never shows once the camera pushes in. */}
+            <div
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-[24%]"
+              style={{ background: "linear-gradient(to bottom, rgb(255 255 255 / 0), rgb(255 255 255 / 0.55) 45%, #fff 90%)" }}
+              aria-hidden="true"
+            />
             <div
               ref={screen}
               className="absolute overflow-hidden bg-black opacity-0"
