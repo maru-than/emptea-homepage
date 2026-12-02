@@ -25,15 +25,16 @@ const frameSrc = (i: number) => `/beast-wars/frames/${String(i + 1).padStart(3, 
 /** The phone's screen (inside the bezel) in the film's last frame, in % of the frame; corners of 30 of 720 px. */
 const SCREEN = { left: 36.44, top: 32.38, width: 26.97, height: 33.43, radius: "15.5% / 7%" };
 
-/* A real screen recording of getting the beta (public/beast-wars/install.mp4, 30 fps), cut into one part per step
-   that needs a tap; it ends on the game's TestFlight page, which later steps keep. Each part ends on the moment you
-   have to tap, held for 12 extra frames so a late stop still shows that frame. */
-const VIDEO = "/beast-wars/install.mp4?v=3"; // bump with every new cut: Safari keeps old video
-const FPS = 30;
-const PARTS = [0, 294, 576, 692]; // first frame of each part, then the end
-const PAD = 12;
-/** Where a part stops: inside its held frames. */
-const stopAt = (i: number) => (PARTS[i + 1] - PAD / 2) / FPS;
+/* A real screen recording of getting the beta (public/beast-wars/install.mp4: 15 fps, a keyframe every 3 frames so
+   any frame is quick to show), cut into one part per step that needs a tap; it ends on the game's TestFlight page,
+   which later steps keep. The scroll moves it frame by frame, like the film: it never plays by itself. Each part
+   ends on the moment you have to tap (then PAD repeats of that frame). */
+const VIDEO = "/beast-wars/install.mp4?v=4"; // bump with every new cut: Safari keeps old video
+const FPS = 15;
+const PARTS = [0, 147, 288, 346]; // first frame of each part, then the end
+const PAD = 6;
+/** Scroll per second of recording, in units. */
+const SCRUB = 0.15;
 
 /* The scroll, in units of half a screen: the start screen, the film, then per step a part where it comes in and,
    where there is something to do, a hold with its card. */
@@ -76,9 +77,11 @@ const steps: { title: string; sub: string; card?: Card }[] = [
 // Where each step starts and holds, in units.
 const plan = (() => {
   let u = HERO + FILM;
-  const out = steps.map((s) => {
+  const out = steps.map((s, i) => {
     const start = u;
-    const hold = (u += SHOW);
+    // A step with a part of the recording scrolls long enough to move through it.
+    const frames = i < PARTS.length - 1 ? PARTS[i + 1] - PAD - PARTS[i] : 0;
+    const hold = (u += Math.max(SHOW, (frames / FPS) * SCRUB));
     if (s.card) u += HOLD;
     return { start, hold, end: u };
   });
@@ -109,42 +112,14 @@ export function BetaFilm() {
     let shown = -1;
     let raf = 0;
 
-    /* The recording plays the step you scroll into, in real time, and stops on its tap moment. Scrolling back shows
-       a step's tap moment at once. Without motion (or when the phone refuses to play) every step shows that frame. */
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let part = -1;
-    let watch = 0;
-    const hold = (i: number) => {
-      cancelAnimationFrame(watch);
-      vid.pause();
-      vid.currentTime = Math.max(0, stopAt(i));
+    /* One seek at a time: while the video is still finding a frame, keep only the newest wish. */
+    let wish: number | null = null;
+    const seek = () => {
+      if (wish === null || vid.seeking) return;
+      if (Math.abs(vid.currentTime - wish) > 0.25 / FPS) vid.currentTime = wish;
+      wish = null;
     };
-    const play = (i: number) => {
-      if (still) return hold(i);
-      cancelAnimationFrame(watch);
-      if (vid.currentTime < PARTS[i] / FPS || vid.currentTime >= stopAt(i)) vid.currentTime = PARTS[i] / FPS;
-      const end = stopAt(i);
-      const tick = () => {
-        if (vid.currentTime >= end) {
-          vid.pause();
-          return;
-        }
-        watch = requestAnimationFrame(tick);
-      };
-      vid.play().then(tick, () => hold(i));
-    };
-    const enter = (step: number) => {
-      const i = Math.min(step, PARTS.length - 2);
-      if (i === part) return;
-      const forward = i > part;
-      part = i;
-      if (i < 0) {
-        cancelAnimationFrame(watch);
-        vid.pause();
-        vid.currentTime = 0;
-      } else if (forward) play(i);
-      else hold(i);
-    };
+    vid.addEventListener("seeked", seek);
 
     // The holds are snap points: the scroll gives way only to a firmer push.
     const root = document.documentElement;
@@ -207,7 +182,14 @@ export function BetaFilm() {
       frame.current!.style.transform = `translateY(${(FOCUS * V - cy) * e}px) scale(${1 + (end - 1) * e})`;
 
       screen.current!.style.opacity = String(clamp((u - plan.steps[0].start) / 0.3));
-      enter(plan.steps.findLastIndex((p) => u >= p.start));
+      // The recording: each step moves through its part between its start and its hold, then rests on the tap.
+      let fr = 0;
+      plan.steps.forEach((p, i) => {
+        if (i >= PARTS.length - 1 || u < p.start) return;
+        fr = PARTS[i] + Math.round(clamp((u - p.start) / (p.hold - p.start)) * (PARTS[i + 1] - PAD - PARTS[i]));
+      });
+      wish = (fr + 0.5) / FPS;
+      seek();
 
       // A step fades in over the second half of its coming-in part and out over the first half of the next one's.
       plan.steps.forEach((p, i) => {
@@ -245,7 +227,7 @@ export function BetaFilm() {
     window.addEventListener("resize", fit);
     return () => {
       cancelAnimationFrame(raf);
-      cancelAnimationFrame(watch);
+      vid.removeEventListener("seeked", seek);
       root.style.scrollSnapType = "";
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", fit);
