@@ -28,7 +28,7 @@ const SCREEN = { left: 36.44, top: 32.38, width: 26.97, height: 33.43, radius: "
 /* A real screen recording of getting the beta (public/beast-wars/install.mp4, 30 fps), cut into one part per step
    that needs a tap; it ends on the game's TestFlight page, which later steps keep. Each part ends on the moment you
    have to tap, held for 12 extra frames so a late stop still shows that frame. */
-const VIDEO = "/beast-wars/install.mp4";
+const VIDEO = "/beast-wars/install.mp4?v=3"; // bump with every new cut: Safari keeps old video
 const FPS = 30;
 const PARTS = [0, 294, 576, 692]; // first frame of each part, then the end
 const PAD = 12;
@@ -95,6 +95,8 @@ export function BetaFilm() {
   const hero = useRef<HTMLDivElement>(null);
   const screen = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const probe = useRef<HTMLDivElement>(null);
   const captions = useRef<(HTMLDivElement | null)[]>([]);
   const cards = useRef<(HTMLDivElement | null)[]>([]);
 
@@ -192,14 +194,17 @@ export function BetaFilm() {
       const f = clamp((u - HERO) / FILM);
       draw(Math.round(f * (FRAMES - 1)));
 
-      // The push-in: scale about the phone's middle and move it to FOCUS (never past 60% of the width).
+      /* The push-in: scale about the phone's middle and move it to FOCUS (never past 60% of the width). The stage is
+         the full screen (lvh, behind Safari's floating bar); the phone is placed within the part above the bar (svh). */
       const w = cv.offsetWidth;
       const ch = cv.offsetHeight;
+      const H = stage.current!.offsetHeight;
+      const V = probe.current!.offsetHeight;
       const k = clamp((f - PUSH) / (1 - PUSH));
       const e = k * k * (3 - 2 * k);
-      const end = Math.max(1, Math.min((PHONE * vh) / ((ch * SCREEN.height) / 100), (0.6 * vw) / ((w * SCREEN.width) / 100)));
-      const cy = vh - ch + (ch * (SCREEN.top + SCREEN.height / 2)) / 100;
-      frame.current!.style.transform = `translateY(${(FOCUS * vh - cy) * e}px) scale(${1 + (end - 1) * e})`;
+      const end = Math.max(1, Math.min((PHONE * V) / ((ch * SCREEN.height) / 100), (0.6 * vw) / ((w * SCREEN.width) / 100)));
+      const cy = H - ch + (ch * (SCREEN.top + SCREEN.height / 2)) / 100;
+      frame.current!.style.transform = `translateY(${(FOCUS * V - cy) * e}px) scale(${1 + (end - 1) * e})`;
 
       screen.current!.style.opacity = String(clamp((u - plan.steps[0].start) / 0.3));
       enter(plan.steps.findLastIndex((p) => u >= p.start));
@@ -268,7 +273,7 @@ export function BetaFilm() {
         id="top"
         aria-label="How to join the Beast Wars beta"
         className="relative bg-white"
-        style={{ height: `${plan.total * UNIT + 100}svh` }}
+        style={{ height: `calc(${plan.total * UNIT}svh + 100lvh)` }}
       >
         {plan.steps.map((p, i) =>
           steps[i].card ? (
@@ -281,7 +286,8 @@ export function BetaFilm() {
           ) : null,
         )}
 
-        <div className="sticky top-0 h-svh overflow-hidden">
+        <div ref={stage} className="sticky top-0 h-lvh overflow-hidden">
+          <div ref={probe} aria-hidden="true" className="invisible absolute inset-x-0 top-0 h-svh" />
           {/* The film stands on the bottom edge: the arm leaves the screen there. */}
           <div
             ref={frame}
@@ -368,7 +374,8 @@ export function BetaFilm() {
                 ref={(n) => {
                   cards.current[i] = n;
                 }}
-                className="invisible absolute inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] mx-auto max-w-[400px] opacity-0"
+                className="invisible absolute inset-x-3 mx-auto max-w-[400px] opacity-0"
+                style={{ bottom: "calc(100lvh - 100svh + max(0.75rem, env(safe-area-inset-bottom)))" }}
               >
                 <DownloadCard {...card} />
               </div>
