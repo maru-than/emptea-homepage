@@ -3,14 +3,14 @@
 import { useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Download, Play } from "lucide-react";
+import { Download } from "lucide-react";
 import { CONTACT } from "@/components/home/brand";
 import { Pill } from "@/components/home/chrome";
 import { cn } from "@/lib/utils";
 
 /* The Beast Wars beta page as one scroll: the start screen (Figma "TV - 1"), then a hand catches an iPhone (a 9:16
    frame sequence in /public/beast-wars/frames, drawn on a canvas as you scroll, like Apple's product pages), its screen
-   turns on and walks through getting the beta. Where you have to download or tap something the scroll holds (a
+   turns on and plays a real recording of getting the beta. Where you have to download or tap something the scroll holds (a
    snap point) and an iOS-style card rises from the bottom with the real link (Figma "Frame 4"). Mobile-first: the
    frame fills the width and stands on the bottom edge, so the arm leaves the screen there. */
 
@@ -22,8 +22,17 @@ export const JOIN = INVITE ?? CONTACT;
 const FRAMES = 145;
 const frameSrc = (i: number) => `/beast-wars/frames/${String(i + 1).padStart(3, "0")}.webp`;
 
-/** The phone's screen in the film's last frame, in % of the frame. */
-const SCREEN = { left: 36.25, top: 32.34, width: 27.08, height: 33.75, radius: "12.3% / 5.6%" };
+/** The phone's screen (inside the bezel) in the film's last frame, in % of the frame; corners of 30 of 720 px. */
+const SCREEN = { left: 36.44, top: 32.38, width: 26.97, height: 33.43, radius: "15.5% / 7%" };
+
+/* A real screen recording of getting the beta (public/beast-wars/install.mp4, 30 fps), cut into one part per step.
+   Each part ends on the moment you have to tap, held for 12 extra frames so a late stop still shows that frame. */
+const VIDEO = "/beast-wars/install.mp4";
+const FPS = 30;
+const PARTS = [0, 294, 576, 691, 986]; // first frame of each part, then the end
+const PAD = 12;
+/** Where a part stops: inside its held frames. */
+const stopAt = (i: number) => (PARTS[i + 1] - PAD / 2) / FPS;
 
 /* The scroll, in units of half a screen: the start screen, the film, then per step a part where it comes in and,
    where there is something to do, a hold with its card. */
@@ -41,29 +50,25 @@ const FOCUS = 0.6;
 
 type Card = { icon: "testflight" | "game"; kicker: string; name: string; action: string; href: string };
 
-const steps: { title: string; sub: string; Screen: () => React.ReactNode; card?: Card }[] = [
+const steps: { title: string; sub: string; card?: Card }[] = [
   {
     title: "Download TestFlight",
     sub: "Apple’s free app for betas, from the App Store.",
-    Screen: StoreScreen,
     card: { icon: "testflight", kicker: "TestFlight", name: "Apple", action: "Download", href: TESTFLIGHT },
   },
   {
     title: "Open your invite in Safari",
     sub: "Then tap View in TestFlight on the invite page.",
-    Screen: SafariScreen,
     card: { icon: "game", kicker: "Invite link", name: "Beast Wars beta", action: INVITE ? "Open" : "Ask", href: JOIN },
   },
   {
     title: "Install Beast Wars",
     sub: "TestFlight installs the beta. New builds arrive there too.",
-    Screen: InstallScreen,
     card: { icon: "game", kicker: "TestFlight", name: "Beast Wars", action: "Install", href: JOIN },
   },
   {
     title: "Bid, then fight",
     sub: "Win a beast, an armor and a gun at auction, then play the fight yourself.",
-    Screen: PlayScreen,
   },
 ];
 
@@ -88,17 +93,54 @@ export function BetaFilm() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const hero = useRef<HTMLDivElement>(null);
   const screen = useRef<HTMLDivElement>(null);
+  const video = useRef<HTMLVideoElement>(null);
   const captions = useRef<(HTMLDivElement | null)[]>([]);
-  const screens = useRef<(HTMLDivElement | null)[]>([]);
   const cards = useRef<(HTMLDivElement | null)[]>([]);
 
   useEffect(() => {
     const el = section.current!;
     const cv = canvas.current!;
     const ctx = cv.getContext("2d")!;
+    const vid = video.current!;
     const imgs: HTMLImageElement[] = [];
     let shown = -1;
     let raf = 0;
+
+    /* The recording plays the step you scroll into, in real time, and stops on its tap moment. Scrolling back shows
+       a step's tap moment at once. Without motion (or when the phone refuses to play) every step shows that frame. */
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let part = -1;
+    let watch = 0;
+    const hold = (i: number) => {
+      cancelAnimationFrame(watch);
+      vid.pause();
+      vid.currentTime = Math.max(0, stopAt(i));
+    };
+    const play = (i: number) => {
+      if (still) return hold(i);
+      cancelAnimationFrame(watch);
+      if (vid.currentTime < PARTS[i] / FPS || vid.currentTime >= stopAt(i)) vid.currentTime = PARTS[i] / FPS;
+      const end = stopAt(i);
+      const tick = () => {
+        if (vid.currentTime >= end) {
+          vid.pause();
+          return;
+        }
+        watch = requestAnimationFrame(tick);
+      };
+      vid.play().then(tick, () => hold(i));
+    };
+    const enter = (i: number) => {
+      if (i === part) return;
+      const forward = i > part;
+      part = i;
+      if (i < 0) {
+        cancelAnimationFrame(watch);
+        vid.pause();
+        vid.currentTime = 0;
+      } else if (forward) play(i);
+      else hold(i);
+    };
 
     // The holds are snap points: the scroll gives way only to a firmer push.
     const root = document.documentElement;
@@ -158,6 +200,7 @@ export function BetaFilm() {
       frame.current!.style.transform = `translateY(${(FOCUS * vh - cy) * e}px) scale(${1 + (end - 1) * e})`;
 
       screen.current!.style.opacity = String(clamp((u - plan.steps[0].start) / 0.3));
+      enter(plan.steps.findLastIndex((p) => u >= p.start));
 
       // A step fades in over the second half of its coming-in part and out over the first half of the next one's.
       plan.steps.forEach((p, i) => {
@@ -166,7 +209,6 @@ export function BetaFilm() {
         const out = next ? clamp(((u - next.start) / SHOW) * 2) : 0;
         const a = into * (1 - out);
         fade(captions.current[i]!, a, 16 * (1 - into) - 16 * out);
-        screens.current[i]!.style.opacity = String(a);
         const card = cards.current[i];
         if (card) {
           const c = Math.min(clamp((u - p.hold) / 0.2), clamp((p.end - u) / 0.2));
@@ -196,6 +238,7 @@ export function BetaFilm() {
     window.addEventListener("resize", fit);
     return () => {
       cancelAnimationFrame(raf);
+      cancelAnimationFrame(watch);
       root.style.scrollSnapType = "";
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", fit);
@@ -246,7 +289,7 @@ export function BetaFilm() {
             <canvas ref={canvas} className="size-full" aria-hidden="true" />
             <div
               ref={screen}
-              className="@container absolute overflow-hidden bg-black text-white opacity-0"
+              className="absolute overflow-hidden bg-black opacity-0"
               style={{
                 left: `${SCREEN.left}%`,
                 top: `${SCREEN.top}%`,
@@ -256,17 +299,19 @@ export function BetaFilm() {
               }}
               aria-hidden="true"
             >
-              {steps.map(({ Screen, title }, i) => (
-                <div
-                  key={title}
-                  ref={(n) => {
-                    screens.current[i] = n;
-                  }}
-                  className="absolute inset-0 opacity-0"
-                >
-                  <Screen />
-                </div>
-              ))}
+              {/* Fills the screen exactly: the recording is 1.3% wider for its height than the filmed phone. */}
+              <video
+                ref={video}
+                src={VIDEO}
+                muted
+                playsInline
+                preload="auto"
+                disablePictureInPicture
+                disableRemotePlayback
+                className="size-full object-fill"
+              />
+              {/* The Dynamic Island, which the recording leaves out where an app fills the screen. */}
+              <div className="absolute left-[34.45%] top-[1.6%] h-[4.16%] w-[31.1%] rounded-full bg-black" />
             </div>
           </div>
 
@@ -349,105 +394,10 @@ function DownloadCard({ icon, kicker, name, action, href }: Card) {
   );
 }
 
-/* ── the phone's screens (dark, sized in cqw so they scale with the phone) ── */
-
 function TestFlightIcon({ className }: { className?: string }) {
   return (
     <span className={cn("flex aspect-square items-center justify-center bg-gradient-to-b from-[#3aa0ff] to-[#0a5fd6]", className)}>
       <Download className="size-1/2 text-white" strokeWidth={2.4} aria-hidden="true" />
     </span>
-  );
-}
-
-function GameIcon({ className }: { className?: string }) {
-  return (
-    <Image src="/beast-wars/beast-wars-icon.png" alt="" width={128} height={128} className={cn("aspect-square rounded-[22.5%]", className)} />
-  );
-}
-
-function Island() {
-  return <div className="mx-auto mt-[3.5cqw] h-[8cqw] w-[30cqw] shrink-0 rounded-full bg-black ring-1 ring-white/5" />;
-}
-
-function Button({ children, className }: { children: React.ReactNode; className?: string }) {
-  return (
-    <span
-      className={cn(
-        "inline-flex items-center justify-center gap-[2cqw] rounded-full bg-[#0a84ff] px-[6cqw] py-[2.4cqw] text-[5.8cqw] font-semibold text-white",
-        className,
-      )}
-    >
-      {children}
-    </span>
-  );
-}
-
-function StoreScreen() {
-  return (
-    <div className="flex h-full flex-col bg-[#0b0b0c] px-[7cqw]">
-      <Island />
-      <div className="mt-[14cqw] flex items-center gap-[5cqw]">
-        <TestFlightIcon className="w-[26cqw] shrink-0 rounded-[22.5%]" />
-        <div className="min-w-0 text-left">
-          <p className="text-[7cqw] font-semibold leading-tight">TestFlight</p>
-          <p className="text-[5cqw] text-white/50">Apple</p>
-          <Button className="mt-[3cqw]">Get</Button>
-        </div>
-      </div>
-      <div className="mt-[10cqw] grid grid-cols-3 gap-[3cqw] border-t border-white/10 pt-[5cqw] text-center text-[4.4cqw] text-white/50">
-        <span>
-          <b className="block text-[5cqw] font-semibold text-white/80">Free</b>Price
-        </span>
-        <span>
-          <b className="block text-[5cqw] font-semibold text-white/80">4+</b>Age
-        </span>
-        <span>
-          <b className="block text-[5cqw] font-semibold text-white/80">Apple</b>Developer
-        </span>
-      </div>
-    </div>
-  );
-}
-
-function SafariScreen() {
-  return (
-    <div className="flex h-full flex-col bg-[#0b0b0c] text-center">
-      <Island />
-      <div className="flex flex-1 flex-col items-center px-[7cqw]">
-        <GameIcon className="mt-[12cqw] w-[28cqw]" />
-        <p className="mt-[4cqw] text-[6.6cqw] font-semibold leading-tight">Join the Beast Wars beta</p>
-        <p className="mt-[1.5cqw] text-[5cqw] leading-snug text-white/55">You need TestFlight on this iPhone.</p>
-        <Button className="mt-[6cqw] w-full">View in TestFlight</Button>
-      </div>
-      <div className="mx-[5cqw] mb-[5cqw] rounded-full bg-white/10 py-[2.6cqw] text-[4.4cqw] text-white/70">
-        testflight.apple.com
-      </div>
-    </div>
-  );
-}
-
-function InstallScreen() {
-  return (
-    <div className="flex h-full flex-col items-center bg-[#0b0b0c] px-[7cqw] text-center">
-      <Island />
-      <GameIcon className="mt-[16cqw] w-[30cqw]" />
-      <p className="mt-[5cqw] text-[7cqw] font-semibold leading-tight">Beast Wars</p>
-      <p className="mt-[1cqw] text-[5cqw] text-white/55">Beta · 90 days to test</p>
-      <Button className="mt-[7cqw] w-full">Install</Button>
-    </div>
-  );
-}
-
-function PlayScreen() {
-  return (
-    <div className="flex h-full flex-col items-center bg-[#0b0b0c] px-[7cqw] text-center">
-      <Island />
-      <GameIcon className="mt-[16cqw] w-[30cqw]" />
-      <p className="mt-[5cqw] text-[7cqw] font-semibold leading-tight">Ready to fight</p>
-      <p className="mt-[1cqw] text-[5cqw] leading-snug text-white/55">Bid on a beast, then play the fight.</p>
-      <Button className="mt-[7cqw] w-full">
-        <Play className="size-[4.6cqw] fill-current" aria-hidden="true" /> Open
-      </Button>
-    </div>
   );
 }
