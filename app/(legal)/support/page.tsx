@@ -14,7 +14,7 @@ import {
 export const metadata: Metadata = {
   title: "Support",
   description:
-    "Get help with Crank, friggy, the Beast Wars beta and the other apps published by emptea studios.",
+    "Get help with Crank, friggy, Beast Wars and the other apps published by emptea studios.",
   alternates: { canonical: "/support" },
 };
 
@@ -82,37 +82,55 @@ export default function SupportPage() {
           </List>
         </LegalSection>
 
-        <LegalSection title="Beast Wars beta" id="beast-wars">
+        <LegalSection title="Beast Wars" id="beast-wars">
           <List>
             <Item>
-              <strong className="font-medium text-foreground">Join</strong> —
-              open{" "}
-              <a href="/beast-wars" className="underline underline-offset-4 hover:text-foreground">
-                emptea.xyz/beast-wars
-              </a>{" "}
-              on your iPhone and follow the steps: install TestFlight, open the
-              invite, install Beast Wars.
+              <strong className="font-medium text-foreground">
+                How a round works
+              </strong>{" "}
+              — you bid Shards on a beast, an armor and a gun in three live
+              auctions, then you play the fight yourself: move, jump, fire. The
+              TUTORIAL card in the lobby walks you through it.
+            </Item>
+            <Item>
+              <strong className="font-medium text-foreground">Shards</strong>{" "}
+              — Shards are play money. You win them in fights, from levels,
+              quests and the daily calendar. They cannot be bought with real
+              money, and Beast Wars has no in-app purchases.
             </Item>
             <Item>
               <strong className="font-medium text-foreground">
-                Send feedback
+                Playing online
+              </strong>{" "}
+              — sign in to Game Center in your iPhone&apos;s Settings. In the
+              lobby, open ONLINE: FIND RIVAL fights another player&apos;s last
+              fighter; CREATE CODE gives you a 5-digit code a friend enters with
+              ENTER CODE to fight you live; FRIENDS invites your Game Center
+              friends. A live match needs both iPhones online; if one leaves or
+              loses the connection, the other wins.
+            </Item>
+            <Item>
+              <strong className="font-medium text-foreground">
+                Leaderboards
+              </strong>{" "}
+              — the RANKING tab shows trophies and online wins, for everyone or
+              your friends. They need Game Center.
+            </Item>
+            <Item>
+              <strong className="font-medium text-foreground">
+                Start over or delete your data
+              </strong>{" "}
+              — your progress lives only on your iPhone: deleting the app
+              deletes it. To remove your leaderboard scores, email us with your
+              Game Center nickname, or sign out of Game Center.
+            </Item>
+            <Item>
+              <strong className="font-medium text-foreground">
+                Beta testers
               </strong>{" "}
               — take a screenshot while playing and tap Share Beta Feedback, or
-              open TestFlight, choose Beast Wars and tap Send Beta Feedback.
-            </Item>
-            <Item>
-              <strong className="font-medium text-foreground">
-                &ldquo;This beta has expired&rdquo;
-              </strong>{" "}
-              — each build runs for 90 days. Open TestFlight and install the
-              newest build.
-            </Item>
-            <Item>
-              <strong className="font-medium text-foreground">
-                Start over
-              </strong>{" "}
-              — your progress lives only on your iPhone. Deleting the app and
-              installing it again from TestFlight resets it.
+              open TestFlight, choose Beast Wars and tap Send Beta Feedback. A
+              build runs for 90 days; install the newest one from TestFlight.
             </Item>
           </List>
         </LegalSection>

@@ -273,40 +273,68 @@ export default function PrivacyPolicyPage() {
 
         <LegalSection title="Beast Wars" id="beast-wars">
           <P>
-            Beast Wars is a game, currently a beta on Apple&apos;s TestFlight.
-            On top of everything above, this is the data it handles.
+            Beast Wars is a game for iPhone. It has no account of its own, no
+            ads, no in-app purchases and no server of ours. On top of everything
+            above, this is the data it handles.
           </P>
           <List>
             <Item>
               <strong className="font-medium text-foreground">
                 Your progress stays on your iPhone
               </strong>{" "}
-              — your Shards and their history, your wins, fights and streak,
-              your last beast and your settings are saved in the app&apos;s own
-              storage on your device. Beast Wars has no account and no sign-in,
-              and the game itself makes no network connection, so none of this
-              reaches us. Deleting the app deletes it.
+              — your Shards and their history, level, trophies, quests, the
+              looks you own, your wins and fights, your last fighter and your
+              settings are saved in the app&apos;s own storage on your device.
+              None of this reaches us. Deleting the app deletes it.
+            </Item>
+            <Item>
+              <strong className="font-medium text-foreground">
+                Game Center
+              </strong>{" "}
+              — if you are signed in to Apple&apos;s Game Center, Beast Wars
+              uses it for the leaderboards and for online fights. Apple then
+              shows your Game Center nickname and your score (trophies, online
+              wins) to other players on the leaderboards. Your last fighter (the
+              beast, armor, gun and their rarities you last fought with) is
+              stored with your trophies score, so other players can fight it
+              while you are away. In a live match the game sends your bids,
+              moves and fighter straight to the other player&apos;s iPhone
+              through Game Center. Apple runs Game Center under its own privacy
+              policy; we never receive your Apple ID or email address. You can
+              sign out of Game Center in your iPhone&apos;s Settings, and then
+              you play offline only.
             </Item>
             <Item>
               <strong className="font-medium text-foreground">
                 No tracking
               </strong>{" "}
-              — no ads, no analytics, no advertising identifier, and no access
-              to your camera, microphone, photos, contacts or location.
+              — no ads, no analytics, no advertising identifier, no chat, and no
+              access to your camera, microphone, photos, contacts or location.
+            </Item>
+            <Item>
+              <strong className="font-medium text-foreground">
+                Crash reports
+              </strong>{" "}
+              — if you agreed to share analytics with app developers in your
+              iPhone&apos;s settings, Apple passes us anonymous crash reports. We
+              use them only to fix the game.
             </Item>
             <Item>
               <strong className="font-medium text-foreground">
                 TestFlight
               </strong>{" "}
-              — Apple runs TestFlight under its own privacy policy. As the
-              developer, Apple lets us see the testing information TestFlight
-              collects: crash reports, device model and iOS version, install
-              and session counts, and any screenshot and comment you send as
-              feedback. If we invited you by email, we also see that address
-              and the name you gave Apple. We use this only to fix and improve
-              the game and keep it for up to 24 months.
+              — in the beta, Apple runs TestFlight under its own privacy policy
+              and lets us see the testing information it collects: crash
+              reports, device model and iOS version, install and session counts,
+              and any screenshot and comment you send as feedback. If we invited
+              you by email, we also see that address and the name you gave
+              Apple. We keep it for up to 24 months.
             </Item>
           </List>
+          <P>
+            Shards are play money: they
+            cannot be bought, sold or cashed out.
+          </P>
         </LegalSection>
 
         <LegalSection title="Changes">
